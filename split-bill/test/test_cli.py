@@ -87,3 +87,28 @@ class ModuleEntryPointTest(unittest.TestCase):
             result.stdout.splitlines(),
             ["Juan: $ 20,00", "Pedro: $ 20,00", "Esteban: $ 20,00"],
         )
+
+
+class WeightedMainTest(unittest.TestCase):
+    def run_main(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_weighted_example(self):
+        code, out, err = self.run_main(["60", "Flor", "Juan:2", "Sasha"])
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out.splitlines(),
+            ["Flor: $ 15,00", "Juan: $ 30,00", "Sasha: $ 15,00"],
+        )
+        self.assertEqual(err, "")
+
+    def test_invalid_weight_fails(self):
+        for weight in ["0", "-1", "1.5", "1,5", "abc", "", "١"]:
+            with self.subTest(weight=weight):
+                code, out, err = self.run_main(["10", "Ana", f"Luis:{weight}"])
+                self.assertEqual(code, 1)
+                self.assertEqual(out, "")
+                self.assertIn("peso inválido", err)

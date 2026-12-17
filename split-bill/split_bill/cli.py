@@ -1,10 +1,10 @@
-"""Command-line interface: python -m split_bill AMOUNT PERSON [PERSON ...]"""
+"""Command-line interface: python -m split_bill AMOUNT PERSON[:WEIGHT] [PERSON[:WEIGHT] ...]"""
 
 import sys
 
 from split_bill.core import format_pesos, parse_amount, split
 
-USAGE = "uso: python -m split_bill IMPORTE PERSONA [PERSONA ...]"
+USAGE = "uso: python -m split_bill IMPORTE PERSONA[:PESO] [PERSONA[:PESO] ...]"
 
 
 def main(argv: list[str]) -> int:

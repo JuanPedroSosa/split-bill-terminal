@@ -1,6 +1,6 @@
 import unittest
 
-from split_bill.core import format_pesos, parse_amount, split
+from split_bill.core import format_pesos, parse_amount, parse_person, split
 
 
 class ParseAmountTest(unittest.TestCase):
@@ -96,3 +96,67 @@ class FormatPesosTest(unittest.TestCase):
 
     def test_zero(self):
         self.assertEqual(format_pesos(0), "$ 0,00")
+
+
+INVALID_WEIGHTS = ["0", "-1", "1.5", "1,5", "abc", "", "١"]
+
+
+class ParsePersonTest(unittest.TestCase):
+    def test_without_weight_counts_one(self):
+        self.assertEqual(parse_person("Ana"), ("Ana", 1))
+
+    def test_with_weight(self):
+        self.assertEqual(parse_person("Ana:2"), ("Ana", 2))
+
+    def test_strips_spaces_around_name_and_weight(self):
+        self.assertEqual(parse_person(" Ana : 2 "), ("Ana", 2))
+
+    def test_splits_on_last_colon(self):
+        self.assertEqual(parse_person("A:B:3"), ("A:B", 3))
+
+    def test_rejects_invalid_weights(self):
+        for weight in INVALID_WEIGHTS:
+            with self.subTest(weight=weight):
+                with self.assertRaises(ValueError) as ctx:
+                    parse_person(f"Ana:{weight}")
+                self.assertIn("peso inválido", str(ctx.exception))
+                self.assertIn("Ana", str(ctx.exception))
+
+
+class SplitWeightedTest(unittest.TestCase):
+    def test_weights_are_proportional(self):
+        self.assertEqual(
+            split(6000, ["Flor", "Juan:2", "Sasha"]),
+            {"Flor": 1500, "Juan": 3000, "Sasha": 1500},
+        )
+
+    def test_leftover_with_weights(self):
+        self.assertEqual(
+            split(1000, ["A:2", "B", "C"]), {"A": 500, "B": 250, "C": 250}
+        )
+        self.assertEqual(
+            split(1001, ["A:2", "B", "C"]), {"A": 501, "B": 250, "C": 250}
+        )
+
+    def test_ten_pesos_between_three(self):
+        self.assertEqual(
+            list(split(1000, ["A", "B", "C"]).values()), [334, 333, 333]
+        )
+
+    def test_keys_are_names_in_input_order(self):
+        self.assertEqual(list(split(100, ["Z:3", "A", "M:2"])), ["Z", "A", "M"])
+
+    def test_always_sums_to_total(self):
+        combos = [["A"], ["A:2", "B"], ["A", "B:3", "C"], ["A:7", "B:5", "C:3", "D"]]
+        for total in range(200):
+            for people in combos:
+                with self.subTest(total=total, people=people):
+                    self.assertEqual(sum(split(total, people).values()), total)
+
+    def test_rejects_invalid_weight(self):
+        with self.assertRaises(ValueError):
+            split(1000, ["Ana:0", "Luis"])
+
+    def test_name_with_and_without_weight_is_duplicate(self):
+        with self.assertRaises(ValueError):
+            split(1000, ["Ana", "Ana:2"])

@@ -3,6 +3,7 @@
 import re
 
 _AMOUNT_PATTERN = re.compile(r"^([0-9]+)(?:[,.]([0-9]{1,2}))?$")
+_WEIGHT_PATTERN = re.compile(r"^[0-9]+$")
 
 
 def parse_amount(text: str) -> int:
@@ -15,23 +16,41 @@ def parse_amount(text: str) -> int:
     return int(pesos) * 100 + cents
 
 
+def parse_person(text: str) -> tuple[str, int]:
+    """Parse "Ana" or "Ana:2" into (name, weight). Without a weight it counts 1."""
+    if ":" not in text:
+        return text.strip(), 1
+    name, raw_weight = text.rsplit(":", 1)
+    name = name.strip()
+    if _WEIGHT_PATTERN.match(raw_weight.strip()) is None or int(raw_weight) == 0:
+        raise ValueError(
+            f"peso inválido para {name}: {raw_weight.strip()!r} "
+            "(debe ser un número entero mayor que 0)"
+        )
+    return name, int(raw_weight)
+
+
 def split(total: int, people: list[str]) -> dict[str, int]:
     """Return how many cents each person pays. The shares always sum to total.
 
-    Each person pays total // number of people; the leftover cents go, one each,
-    to the first people in the list.
+    Each person is "name" or "name:weight" (weight defaults to 1). Each pays
+    total * weight // sum of weights; the leftover cents go, one each, to the
+    first people in the list.
     """
     if not people:
         raise ValueError("se necesita al menos una persona")
-    names = [person.strip() for person in people]
+    parsed = [parse_person(person) for person in people]
+    names = [name for name, _ in parsed]
     if any(not name for name in names):
         raise ValueError("los nombres no pueden estar vacíos")
     if len(set(names)) != len(names):
         raise ValueError("los nombres no pueden repetirse")
-    share, leftover = divmod(total, len(names))
+    weight_sum = sum(weight for _, weight in parsed)
+    shares = [total * weight // weight_sum for _, weight in parsed]
+    leftover = total - sum(shares)
     return {
         name: share + (1 if index < leftover else 0)
-        for index, name in enumerate(names)
+        for index, (name, share) in enumerate(zip(names, shares))
     }
 
 
