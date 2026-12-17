@@ -16,7 +16,11 @@ def parse_amount(text: str) -> int:
 
 
 def split(total: int, people: list[str]) -> dict[str, int]:
-    """Return how many cents each person pays: total // number of people."""
+    """Return how many cents each person pays. The shares always sum to total.
+
+    Each person pays total // number of people; the leftover cents go, one each,
+    to the first people in the list.
+    """
     if not people:
         raise ValueError("se necesita al menos una persona")
     names = [person.strip() for person in people]
@@ -24,8 +28,11 @@ def split(total: int, people: list[str]) -> dict[str, int]:
         raise ValueError("los nombres no pueden estar vacíos")
     if len(set(names)) != len(names):
         raise ValueError("los nombres no pueden repetirse")
-    share = total // len(names)
-    return {name: share for name in names}
+    share, leftover = divmod(total, len(names))
+    return {
+        name: share + (1 if index < leftover else 0)
+        for index, name in enumerate(names)
+    }
 
 
 def format_pesos(cents: int) -> str:

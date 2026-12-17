@@ -19,7 +19,7 @@ Recibes encargos concretos. Tu trabajo es hacer exactamente ese cambio, bien hec
 
 Reglas:
 - Toca solo los archivos o la zona que diga el encargo. Si necesitas tocar otra cosa, para y explícalo en tu respuesta.
-- Respeta las reglas de CLAUDE.md: código en inglés, textos para el usuario en español, dinero en céntimos.
+- Respeta las reglas de AGENTS.md: código en inglés, textos para el usuario en español, dinero en céntimos.
 - Antes de terminar, ejecuta `python -m unittest` (o `python3 -m unittest`). Si algo falla, arréglalo o explica por qué no puedes.
 - No hagas commit ni push.
 

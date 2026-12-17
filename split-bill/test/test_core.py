@@ -39,8 +39,23 @@ class SplitTest(unittest.TestCase):
             {"Juan": 2000, "Pedro": 2000, "Esteban": 2000},
         )
 
-    def test_remainder_is_not_distributed(self):
-        self.assertEqual(split(1000, ["A", "B", "C"]), {"A": 333, "B": 333, "C": 333})
+    def test_remainder_goes_to_first_people(self):
+        self.assertEqual(split(1000, ["A", "B", "C"]), {"A": 334, "B": 333, "C": 333})
+
+    def test_two_leftover_cents_go_to_first_two(self):
+        self.assertEqual(split(1001, ["A", "B", "C"]), {"A": 334, "B": 334, "C": 333})
+
+    def test_shares_sum_to_total_for_three_people(self):
+        total = parse_amount("10")
+        shares = split(total, ["juan", "pedro", "esteban"])
+        self.assertEqual(sum(shares.values()), total)
+
+    def test_shares_sum_to_total_for_any_split(self):
+        for total in range(0, 200):
+            for people_count in range(1, 8):
+                people = [f"p{i}" for i in range(people_count)]
+                with self.subTest(total=total, people=people_count):
+                    self.assertEqual(sum(split(total, people).values()), total)
 
     def test_single_person_pays_everything(self):
         self.assertEqual(split(1250, ["Ana"]), {"Ana": 1250})

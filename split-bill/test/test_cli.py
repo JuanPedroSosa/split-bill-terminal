@@ -54,10 +54,13 @@ class MainTest(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("vacíos", err)
 
-    def test_remainder_is_lost_per_spec(self):
-        code, out, _ = self.run_main(["10", "A", "B", "C"])
+    def test_remainder_goes_to_first_people(self):
+        code, out, _ = self.run_main(["10", "juan", "pedro", "esteban"])
         self.assertEqual(code, 0)
-        self.assertEqual(out.splitlines(), ["A: $ 3,33", "B: $ 3,33", "C: $ 3,33"])
+        self.assertEqual(
+            out.splitlines(),
+            ["juan: $ 3,34", "pedro: $ 3,33", "esteban: $ 3,33"],
+        )
 
     def test_zero_amount(self):
         code, out, _ = self.run_main(["0", "Ana", "Luis"])
