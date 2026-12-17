@@ -2,7 +2,7 @@
 
 import re
 
-_AMOUNT_PATTERN = re.compile(r"^(\d+)(?:[,.](\d{1,2}))?$")
+_AMOUNT_PATTERN = re.compile(r"^([0-9]+)(?:[,.]([0-9]{1,2}))?$")
 
 
 def parse_amount(text: str) -> int:
@@ -19,10 +19,13 @@ def split(total: int, people: list[str]) -> dict[str, int]:
     """Return how many cents each person pays: total // number of people."""
     if not people:
         raise ValueError("se necesita al menos una persona")
-    if len(set(people)) != len(people):
+    names = [person.strip() for person in people]
+    if any(not name for name in names):
+        raise ValueError("los nombres no pueden estar vacíos")
+    if len(set(names)) != len(names):
         raise ValueError("los nombres no pueden repetirse")
-    share = total // len(people)
-    return {person: share for person in people}
+    share = total // len(names)
+    return {name: share for name in names}
 
 
 def format_pesos(cents: int) -> str:

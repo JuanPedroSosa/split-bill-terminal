@@ -48,6 +48,27 @@ class MainTest(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("repetirse", err)
 
+    def test_empty_name_reports_error(self):
+        code, out, err = self.run_main(["10", "Ana", " "])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("vacíos", err)
+
+    def test_remainder_is_lost_per_spec(self):
+        code, out, _ = self.run_main(["10", "A", "B", "C"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["A: $ 3,33", "B: $ 3,33", "C: $ 3,33"])
+
+    def test_zero_amount(self):
+        code, out, _ = self.run_main(["0", "Ana", "Luis"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["Ana: $ 0,00", "Luis: $ 0,00"])
+
+    def test_single_person(self):
+        code, out, _ = self.run_main(["45,5", "Ana"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), ["Ana: $ 45,50"])
+
 
 class ModuleEntryPointTest(unittest.TestCase):
     def test_python_m_split_bill(self):

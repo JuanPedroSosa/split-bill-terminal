@@ -20,10 +20,16 @@ class ParseAmountTest(unittest.TestCase):
         self.assertEqual(parse_amount("0"), 0)
 
     def test_rejects_invalid_text(self):
-        for text in ["abc", "", "12,345", "-5", "1,2,3", "12,"]:
+        for text in ["abc", "", "12,345", "-5", "1,2,3", "12,", "12.", ".5", ",5", "١٢", "１２"]:
             with self.subTest(text=text):
                 with self.assertRaises(ValueError):
                     parse_amount(text)
+
+    def test_ignores_surrounding_whitespace(self):
+        self.assertEqual(parse_amount(" 12,50 "), 1250)
+
+    def test_large_amount(self):
+        self.assertEqual(parse_amount("1000000,01"), 100000001)
 
 
 class SplitTest(unittest.TestCase):
@@ -46,6 +52,24 @@ class SplitTest(unittest.TestCase):
     def test_rejects_duplicate_names(self):
         with self.assertRaises(ValueError):
             split(1000, ["Ana", "Ana"])
+
+    def test_rejects_duplicate_names_differing_in_spaces(self):
+        with self.assertRaises(ValueError):
+            split(1000, ["Ana", " Ana "])
+
+    def test_rejects_empty_name(self):
+        with self.assertRaises(ValueError):
+            split(1000, ["Ana", ""])
+
+    def test_rejects_blank_name(self):
+        with self.assertRaises(ValueError):
+            split(1000, ["Ana", "   "])
+
+    def test_strips_names(self):
+        self.assertEqual(split(1000, [" Ana ", "Luis"]), {"Ana": 500, "Luis": 500})
+
+    def test_keeps_input_order(self):
+        self.assertEqual(list(split(1000, ["Zoe", "Ana", "Luis"])), ["Zoe", "Ana", "Luis"])
 
 
 class FormatPesosTest(unittest.TestCase):
