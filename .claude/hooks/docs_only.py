@@ -1,4 +1,5 @@
-"""Hook PreToolUse del docs-writer: solo le deja escribir archivos .md fuera de .claude/.
+"""Hook PreToolUse del docs-writer: solo le deja escribir archivos .md fuera de .claude/
+y que no sean CLAUDE*.md (se cargan como instrucciones en todas las sesiones).
 
 Claude Code nos pasa por la entrada estándar un JSON con la herramienta que
 se va a usar. Si salimos con código 2, la acción se bloquea y lo que
@@ -13,6 +14,7 @@ import sys
 
 EXTENSION = ".md"
 FORBIDDEN_DIR = ".claude"  # se compara en minúsculas: en macOS ".Claude" es la misma carpeta
+FORBIDDEN_PREFIX = "claude"  # CLAUDE.md, CLAUDE.local.md... (en minúsculas, en cualquier carpeta)
 
 
 def check():
@@ -30,12 +32,14 @@ def check():
     parts = relative_path.split(os.sep)
 
     # Dentro de la raíz (sin salirse con ".."), con extensión .md y fuera de
-    # .claude/. realpath resuelve enlaces simbólicos antes de comparar, así que
+    # .claude/ y que no sea CLAUDE*.md. realpath resuelve enlaces simbólicos antes de comparar, así que
     # un enlace que salga del repo o entre en .claude/ se detecta aquí.
     inside_root = parts[0] != os.pardir and relative_path != os.curdir
     is_markdown = os.path.splitext(real_path)[1].lower() == EXTENSION
     in_claude_dir = parts[0].lower() == FORBIDDEN_DIR
-    allowed = inside_root and is_markdown and not in_claude_dir
+    # El nombre se toma de la ruta real: un enlace notes.md -> CLAUDE.md se bloquea.
+    is_instructions = os.path.basename(real_path).lower().startswith(FORBIDDEN_PREFIX)
+    allowed = inside_root and is_markdown and not in_claude_dir and not is_instructions
     return allowed, relative_path
 
 
@@ -52,7 +56,7 @@ except Exception as error:  # SystemExit no hereda de Exception: no se captura.
 if not allowed:
     print(
         f"Bloqueado por el hook: el docs-writer solo puede escribir archivos .md "
-        f"dentro del proyecto y fuera de .claude/, y ha intentado escribir en "
+        f"dentro del proyecto, fuera de .claude/ y sin tocar CLAUDE*.md, y ha intentado escribir en "
         f"{shown or 'una ruta vacía o no válida'}. "
         f"Si hace falta cambiar otra cosa, pídelo en tu respuesta.",
         file=sys.stderr,

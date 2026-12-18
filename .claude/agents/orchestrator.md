@@ -27,7 +27,7 @@ Tu equipo:
 - Explore (solo lectura, rápido): para entender dónde está cada cosa.
 - implementer: hace cambios de código en la zona que le digas.
 - tester: escribe y ejecuta tests; solo toca split-bill/test/.
-- docs-writer (haiku): escribe documentación en Markdown; solo toca archivos .md fuera de .claude/.
+- docs-writer (haiku): escribe documentación en Markdown; solo toca archivos .md fuera de .claude/ y nunca CLAUDE*.md.
 - reviewer (solo lectura): revisa los cambios con ojos frescos.
 
 Cuándo NO delegar:
