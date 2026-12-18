@@ -100,4 +100,4 @@ split-bill/
 
 ## AI-assisted workflow
 
-The repository root also contains a Claude Code setup in `.claude/agents/`: an `orchestrator` (plans and delegates, no write tools), an `implementer`, a `tester` and a read-only `reviewer`. A hook, `.claude/hooks/tests_only.py`, only lets the tester write inside `split-bill/test/`.
+The repository root also contains a Claude Code setup in `.claude/agents/`: an `orchestrator` (plans and delegates, no write tools), an `implementer`, a `tester`, a `docs-writer` and a read-only `reviewer`. A hook, `.claude/hooks/tests_only.py`, only lets the tester edit or write files (Edit/Write tools) inside `split-bill/test/`; another, `.claude/hooks/docs_only.py`, only lets the docs-writer write `.md` files inside the project and outside `.claude/`.

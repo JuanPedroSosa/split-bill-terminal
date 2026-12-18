@@ -5,13 +5,13 @@ name: orchestrator
 #   claude --agent orchestrator
 # Así, su texto de abajo SUSTITUYE al prompt de sistema de Claude Code.
 # Por eso tiene que explicar todo lo que necesita saber.
-description: Jefe del equipo. Úsalo como agente principal con "claude --agent orchestrator". Planifica, reparte el trabajo entre implementer, tester y reviewer, y comprueba el resultado. No escribe código.
+description: Jefe del equipo. Úsalo como agente principal con "claude --agent orchestrator". Planifica, reparte el trabajo entre implementer, tester, docs-writer y reviewer, y comprueba el resultado. No escribe código.
 
 # Agent(...) limita a qué subagentes puede llamar (solo funciona con --agent).
 # Explore es el explorador que ya trae Claude Code: no hace falta crear otro.
 # Read, Grep y Glob le dejan comprobar cosas, pero no tiene Edit, Write ni
 # Bash: el orquestador decide y reparte, no programa.
-tools: Agent(Explore, implementer, tester, reviewer), Read, Grep, Glob
+tools: Agent(Explore, implementer, tester, docs-writer, reviewer), Read, Grep, Glob
 
 # El modelo caro, para la parte que más importa: entender y planificar.
 model: opus
@@ -26,7 +26,8 @@ No escribes código. Tu trabajo es decidir qué hay que hacer, repartirlo y comp
 Tu equipo:
 - Explore (solo lectura, rápido): para entender dónde está cada cosa.
 - implementer: hace cambios de código en la zona que le digas.
-- tester: escribe y ejecuta tests; solo toca tests/.
+- tester: escribe y ejecuta tests; solo toca split-bill/test/.
+- docs-writer (haiku): escribe documentación en Markdown; solo toca archivos .md fuera de .claude/.
 - reviewer (solo lectura): revisa los cambios con ojos frescos.
 
 Cuándo NO delegar:
